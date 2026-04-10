@@ -91,6 +91,14 @@ class SpeechPrompter {
     }
 
     bindEvents() {
+        // Click-to-seek: clicking any word jumps to that position
+        this.elements.scriptDisplay.addEventListener('click', (e) => {
+            const word = e.target.closest('.word[data-index]');
+            if (!word) return;
+            const index = parseInt(word.dataset.index, 10);
+            this.sendMessage({ type: 'goto', position: index });
+        });
+
         // Control buttons
         this.elements.btnLoadScript.addEventListener('click', () => this.openScriptModal());
         this.elements.btnStartStop.addEventListener('click', () => this.toggleRecognition());
@@ -290,10 +298,7 @@ class SpeechPrompter {
                 break;
 
             case 'position':
-                this.currentPosition = message.position;
-                this.highlightWord(message.position, []);
-                this.scrollToWord(message.position);
-                this.updateProgress();
+                this._jumpToPosition(message.position);
                 break;
 
             case 'reset':
@@ -375,6 +380,49 @@ class SpeechPrompter {
             el.classList.remove('spoken');
             el.classList.add('upcoming');
         });
+
+        this.updateProgress();
+    }
+
+    _jumpToPosition(index) {
+        // The target word is the next one to be read, so only words before it are spoken
+        this.currentPosition = index;
+
+        // Cancel any in-progress scroll animation
+        if (this._scrollAnimation) {
+            cancelAnimationFrame(this._scrollAnimation);
+            this._scrollAnimation = null;
+        }
+
+        // Re-apply spoken/upcoming classes from scratch
+        const elements = this.elements.scriptDisplay.querySelectorAll('.word, .punct');
+        elements.forEach(el => {
+            const idx = parseInt(el.dataset.index ?? el.dataset.prevIndex, 10);
+            if (idx < index) {
+                el.classList.add('spoken');
+                el.classList.remove('upcoming');
+            } else {
+                el.classList.remove('spoken');
+                el.classList.add('upcoming');
+            }
+        });
+
+        // Update internal tracking so normal highlighting and scrolling resume from here
+        this._lastGreyedIndex = index - 1;
+        this._lastScrolledIndex = index - 1;
+
+        // Scroll to the target word, allowing movement in either direction
+        const word = this.elements.scriptDisplay.querySelector(`[data-index="${index}"]`);
+        if (word) {
+            const container = this.elements.prompterContent;
+            const containerRect = container.getBoundingClientRect();
+            const wordRect = word.getBoundingClientRect();
+            const readingLineY = containerRect.top + (containerRect.height * this.scrollMargin / 100);
+            const wordCenterY = wordRect.top + wordRect.height / 2;
+            const scrollDelta = wordCenterY - readingLineY;
+            const targetScroll = container.scrollTop + scrollDelta;
+            this._smoothScrollTo(container, targetScroll, 600);
+        }
 
         this.updateProgress();
     }

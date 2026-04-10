@@ -10,6 +10,7 @@ A teleprompter application that uses Vosk speech recognition to automatically sc
 - **Real-time speech recognition** - Uses Vosk for offline, low-latency speech-to-text
 - **Auto-scroll sync** - Script scrolls automatically to match what you're saying
 - **Control Room Sync** - Open the app's page on multiple devices (e.g., control room laptop + camera prompter). Loading a script or resetting on one device instantly updates all connected screens.
+- **Click to seek** - Click any word to jump there, forward or back, and pick up reading from that point
 - **Spoken text dimming** - Words turn grey as you speak them, so you always know your place
 - **Mirror mode** - Flip display horizontally for beam-splitter prompters
 - **Universal Compatibility** - Runs in any web browser

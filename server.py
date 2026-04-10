@@ -456,7 +456,10 @@ async def websocket_endpoint(websocket: WebSocket):
             elif message.get("type") == "goto":
                 # Manual position update
                 position = message.get("position", 0)
-                word_matcher.current_position = max(0, min(position, word_matcher.get_word_count() - 1))
+                word_matcher.jump_to_position(position)
+                # Drop speech from before the jump so it can't move us again
+                if speech_engine:
+                    speech_engine.reset()
                 await broadcast({
                     "type": "position",
                     "position": word_matcher.current_position,

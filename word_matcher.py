@@ -183,6 +183,21 @@ class WordMatcher:
         self.current_fragment = 0
         self.current_position = 0
         self.matched_positions = []
+
+    def jump_to_position(self, word_index: int):
+        """Jump to a specific word index, updating both position and fragment."""
+        word_count = self.get_word_count()
+        self.current_position = max(0, min(word_index, word_count - 1))
+        self.matched_positions = []
+        # Find the fragment that contains this word position
+        for fragment in self.fragments:
+            if fragment.word_start <= self.current_position <= fragment.word_end:
+                self.current_fragment = fragment.index
+                return
+        # Fallback: find the closest fragment
+        if self.fragments:
+            closest = min(self.fragments, key=lambda f: abs(f.word_start - self.current_position))
+            self.current_fragment = closest.index
     
     def _score_fragment(self, spoken_normalized: str, fragment: Fragment) -> float:
         """

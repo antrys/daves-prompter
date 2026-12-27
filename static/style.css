@@ -338,6 +338,17 @@ body {
     transition: color 0.5s ease;
 }
 
+.word {
+    cursor: pointer;
+    border-radius: 3px;
+    transition: color 0.5s ease, background-color 0.15s ease;
+}
+
+.word:hover {
+    background-color: rgba(78, 205, 196, 0.2);
+    color: var(--accent-primary) !important;
+}
+
 .word.spoken,
 .punct.spoken {
     color: #505058;
